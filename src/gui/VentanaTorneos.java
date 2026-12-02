@@ -6,50 +6,54 @@ import java.awt.Font;
 import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.sql.SQLException;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.SwingUtilities;
 import javax.swing.table.TableCellRenderer;
 
-//Ventana torneos, desde aquí se accede a Ventana Clasificación y Ventana Partidos
+import db.GestorBD;
+import domain.Torneo;
 
+// Ventana torneos, desde aquí se accede a Ventana Clasificación y Ventana Partidos.
+// Con clic derecho sobre un torneo se puede borrar.
 public class VentanaTorneos extends JDialog {
 
     private static final long serialVersionUID = 1L;
 
-    //Torneos de ejemplo
-    static final String[] DEPORTES = { "Fútbol", "Baloncesto", "Tenis" };
-
-    public VentanaTorneos(Window padre) {
+    public VentanaTorneos(Window padre, GestorBD gestor, List<Torneo> torneos) {
         super(padre, "Torneos");
         setModal(true);
 
-        // Fila de cada torneo
-        Object[][] datos = new Object[DEPORTES.length][];
-        for (int i = 0; i < DEPORTES.length; i++) {
-            datos[i] = new Object[] { String.format("%03d", i + 1), DEPORTES[i], "Clasificación", "Partidos" };
-        }
-        JTable tabla = new JTable(datos, new String[] { "ID", "Deporte", "Clasificación", "Partidos" });
+        // Modelo propio: las filas salen de la lista de torneos de la BD
+        ModeloTablaTorneos modelo = new ModeloTablaTorneos(torneos);
+        JTable tabla = new JTable(modelo);
         tabla.setTableHeader(null);
         tabla.setRowHeight(64);
         tabla.setFont(tabla.getFont().deriveFont(Font.BOLD, 16f));
-        tabla.setDefaultEditor(Object.class, null); //no se puede editar
-        tabla.setRowSelectionAllowed(false); //no se seleccionan
+        tabla.setRowSelectionAllowed(false); // no se seleccionan
         tabla.setFocusable(false);
 
-        // Renderer 1(ID y deporte)
-        DefaultTableCellRenderer centrado = new DefaultTableCellRenderer();
-        centrado.setHorizontalAlignment(SwingConstants.CENTER);
+        // Renderer 1 (ID y deporte): texto centrado y las fechas del torneo al pasar el ratón
+        TableCellRenderer centrado = (t, valor, seleccionada, foco, fila, columna) -> {
+            JLabel etiqueta = new JLabel(String.valueOf(valor), SwingConstants.CENTER);
+            etiqueta.setFont(t.getFont());
+            etiqueta.setToolTipText(modelo.torneoEn(t.convertRowIndexToModel(fila)).getFechasTexto());
+            return etiqueta;
+        };
         tabla.getColumnModel().getColumn(0).setCellRenderer(centrado);
         tabla.getColumnModel().getColumn(1).setCellRenderer(centrado);
 
-        // Renderer 2(botones partidos y clasificación)
+        // Renderer 2 (botones partidos y clasificación)
         TableCellRenderer boton = (t, valor, seleccionada, foco, fila, columna) -> {
             JPanel panel = new JPanel(new BorderLayout());
             panel.setBackground(Color.WHITE);
@@ -60,7 +64,7 @@ public class VentanaTorneos extends JDialog {
         tabla.getColumnModel().getColumn(2).setCellRenderer(boton);
         tabla.getColumnModel().getColumn(3).setCellRenderer(boton);
 
-        // MouseListener clickar
+        // MouseListener: clic izquierdo en un botón abre su ventana, clic derecho borra el torneo
         tabla.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -69,18 +73,45 @@ public class VentanaTorneos extends JDialog {
                 if (fila < 0) {
                     return;
                 }
-                String deporte = (String) tabla.getValueAt(fila, 1);
-                if (columna == 2) {
-                    new VentanaClasificacion(VentanaTorneos.this, deporte).setVisible(true);
+                int filaModelo = tabla.convertRowIndexToModel(fila);
+                Torneo torneo = modelo.torneoEn(filaModelo);
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    borrarTorneo(gestor, modelo, filaModelo);
+                } else if (columna == 2) {
+                    new VentanaClasificacion(VentanaTorneos.this, torneo).setVisible(true);
                 } else if (columna == 3) {
-                    new VentanaPartidos(VentanaTorneos.this, deporte).setVisible(true);
+                    new VentanaPartidos(VentanaTorneos.this, gestor, torneo).setVisible(true);
                 }
             }
         });
 
-        add(new JScrollPane(tabla));
+        JLabel ayuda = new JLabel("Clic derecho sobre un torneo para borrarlo", SwingConstants.CENTER);
+        ayuda.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+
+        add(new JScrollPane(tabla), BorderLayout.CENTER);
+        add(ayuda, BorderLayout.SOUTH);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(640, 420);
         setLocationRelativeTo(padre);
+    }
+
+    // Pide confirmación y borra el torneo de la BD y de la tabla
+    private void borrarTorneo(GestorBD gestor, ModeloTablaTorneos modelo, int filaModelo) {
+        Torneo torneo = modelo.torneoEn(filaModelo);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Seguro que quieres borrar el torneo de " + torneo.getDeporte() + "?\n"
+                        + "También se borrarán sus equipos y partidos.",
+                "Borrar torneo", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            if (gestor.borrarTorneo(torneo.getId())) { // 1. BD
+                modelo.eliminar(filaModelo); // 2. tabla
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "No se ha podido borrar el torneo:\n" + ex.getMessage(),
+                    "Error de base de datos", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }
