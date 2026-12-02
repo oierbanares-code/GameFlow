@@ -1,0 +1,5 @@
+deporte;fecha_inicio;fecha_fin;ubicaciones;equipos
+Futbol;01/10/2026;28/02/2027;Anoeta (Donostia),San Mames (Bilbao);Equipo A,Equipo B,Equipo C,Equipo D
+Baloncesto;01/10/2026;31/01/2027;Bilbao Arena (Bilbao),Polideportivo Deusto (Bilbao);Leones,Halcones,Tiburones,Lobos
+Tenis;01/11/2026;28/02/2027;Club de Tenis (Donostia);Ane,Iker,Jon,Maite
+Voleibol;05/12/2026;28/02/2027;Polideportivo Getxo,Polideportivo Leioa;Rojo,Azul,Verde,Amarillo,Negro,Blanco

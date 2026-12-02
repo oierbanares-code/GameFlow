@@ -1,0 +1,13 @@
+deporte;fecha;ubicacion;local;visitante;goles_local;goles_visitante
+Futbol;10/10/2026;Anoeta (Donostia);Equipo A;Equipo B;2;0
+Futbol;24/10/2026;San Mames (Bilbao);Equipo C;Equipo D;1;1
+Futbol;07/11/2026;Anoeta (Donostia);Equipo A;Equipo C;1;0
+Futbol;21/11/2026;San Mames (Bilbao);Equipo B;Equipo D;3;1
+Futbol;06/01/2027;Anoeta (Donostia);Equipo A;Equipo D;;
+Futbol;11/01/2027;San Mames (Bilbao);Equipo B;Equipo C;;
+Baloncesto;17/10/2026;Bilbao Arena (Bilbao);Leones;Halcones;78;70
+Baloncesto;14/11/2026;Polideportivo Deusto (Bilbao);Tiburones;Lobos;65;80
+Baloncesto;09/01/2027;Bilbao Arena (Bilbao);Leones;Lobos;;
+Tenis;28/11/2026;Club de Tenis (Donostia);Ane;Iker;2;1
+Tenis;15/01/2027;Club de Tenis (Donostia);Jon;Maite;;
+Tenis;20/02/2027;Club de Tenis (Donostia);Ane;Jon;;
