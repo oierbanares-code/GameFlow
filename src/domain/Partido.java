@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
 
+//IAG (herramienta: Claude)
+//ADAPTADO (fase 3: se añade el número de cruce)
 // Partido entre dos equipos de un torneo; el resultado es null hasta que se juega
 public class Partido implements Serializable {
 
@@ -17,6 +19,7 @@ public class Partido implements Serializable {
     private final String ubicacion;
     private final Equipo local;
     private final Equipo visitante;
+    private final int cruce; // número de cruce del cuadro (0 si es un partido de liga)
     private Integer golesLocal;
     private Integer golesVisitante;
 
@@ -28,9 +31,15 @@ public class Partido implements Serializable {
     
     //IAG (herramienta: Claude)
     //CON-CAMBIOS (se añade el quals junto a una excepción para evitar que un equipo juegue contra si mismo)
-    // Partido leído de la BD (los goles pueden ser null)
+    // Partido de liga leído de la BD (los goles pueden ser null)
     public Partido(int id, LocalDate fecha, String ubicacion, Equipo local, Equipo visitante, Integer golesLocal,
             Integer golesVisitante) {
+        this(id, fecha, ubicacion, local, visitante, golesLocal, golesVisitante, 0);
+    }
+
+    // Partido leído de la BD con su número de cruce
+    public Partido(int id, LocalDate fecha, String ubicacion, Equipo local, Equipo visitante, Integer golesLocal,
+            Integer golesVisitante, int cruce) {
         if (local.equals(visitante)) {
             throw new IllegalArgumentException("Un equipo no puede jugar contra sí mismo (" + local + ").");
         }
@@ -41,6 +50,7 @@ public class Partido implements Serializable {
         this.visitante = visitante;
         this.golesLocal = golesLocal;
         this.golesVisitante = golesVisitante;
+        this.cruce = cruce;
     }
 
     public int getId() {
@@ -61,6 +71,10 @@ public class Partido implements Serializable {
 
     public Equipo getVisitante() {
         return visitante;
+    }
+
+    public int getCruce() {
+        return cruce;
     }
 
     public Integer getGolesLocal() {
