@@ -93,6 +93,9 @@ public class Partido implements Serializable {
         if (golesLocal < 0 || golesVisitante < 0) {
             throw new IllegalArgumentException("El resultado no puede ser negativo.");
         }
+        if (cruce != 0 && golesLocal == golesVisitante) {
+            throw new IllegalArgumentException("En una eliminatoria no puede haber empate.");
+        }
         this.golesLocal = golesLocal;
         this.golesVisitante = golesVisitante;
         if (golesLocal > golesVisitante) {
