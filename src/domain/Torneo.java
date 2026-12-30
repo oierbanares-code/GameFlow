@@ -10,6 +10,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
+//IAG (herramienta: Claude)
+//ADAPTADO (fase 3: se añade el formato del torneo)
 // Torneo de un deporte con sus equipos, ubicaciones y partidos
 public class Torneo implements Serializable {
 
@@ -24,17 +26,30 @@ public class Torneo implements Serializable {
     private final String deporte;
     private final LocalDate fechaInicio;
     private final LocalDate fechaFin;
+    private final Formato formato;
     private final List<Equipo> equipos = new ArrayList<>();
     private final List<String> ubicaciones = new ArrayList<>();
     private final List<Partido> partidos = new ArrayList<>();
 
-    // Torneo nuevo, todavía sin guardar
+    // Liga nueva, todavía sin guardar
     public Torneo(String deporte, LocalDate fechaInicio, LocalDate fechaFin, List<String> ubicaciones) {
-        this(0, deporte, fechaInicio, fechaFin, ubicaciones);
+        this(0, deporte, fechaInicio, fechaFin, ubicaciones, Formato.LIGA);
     }
 
-    // Torneo leído de la BD
+    // Liga leída de la BD
     public Torneo(int id, String deporte, LocalDate fechaInicio, LocalDate fechaFin, List<String> ubicaciones) {
+        this(id, deporte, fechaInicio, fechaFin, ubicaciones, Formato.LIGA);
+    }
+
+    // Torneo nuevo con su formato, todavía sin guardar
+    public Torneo(String deporte, LocalDate fechaInicio, LocalDate fechaFin, List<String> ubicaciones,
+            Formato formato) {
+        this(0, deporte, fechaInicio, fechaFin, ubicaciones, formato);
+    }
+
+    // Torneo leído de la BD con su formato
+    public Torneo(int id, String deporte, LocalDate fechaInicio, LocalDate fechaFin, List<String> ubicaciones,
+            Formato formato) {
         if (fechaFin.isBefore(fechaInicio)) {
             throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la de inicio.");
         }
@@ -42,6 +57,7 @@ public class Torneo implements Serializable {
         this.deporte = deporte;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
+        this.formato = formato;
         this.ubicaciones.addAll(ubicaciones);
     }
 
@@ -59,6 +75,10 @@ public class Torneo implements Serializable {
 
     public LocalDate getFechaFin() {
         return fechaFin;
+    }
+
+    public Formato getFormato() {
+        return formato;
     }
 
     // "01/10/2026 - 28/02/2027"
